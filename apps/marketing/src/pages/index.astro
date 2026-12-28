@@ -1,0 +1,23 @@
+---
+import "../styles.css"
+const appUrl = import.meta.env.PUBLIC_APP_URL ?? "http://localhost:5173"
+---
+
+<!doctype html>
+<html lang="en">
+  <head
+    ><meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width"
+    /><title>Ark Graph</title></head
+  >
+  <body class="grid min-h-screen place-items-center bg-slate-950 text-white">
+    <main class="text-center">
+      <h1 class="text-5xl font-semibold tracking-tight">Ark Graph</h1>
+      <a
+        class="mt-8 inline-block rounded-lg bg-white px-5 py-2 font-medium text-slate-950"
+        href={new URL("/sign-in", appUrl)}>Sign in</a
+      >
+    </main>
+  </body>
+</html>

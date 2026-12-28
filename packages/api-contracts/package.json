@@ -1,0 +1,17 @@
+{
+  "name": "api-contracts",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "build:types": "tsc --build --force",
+    "check-types": "tsc --build --force"
+  },
+  "dependencies": {
+    "valibot": "^1.4.2"
+  }
+}

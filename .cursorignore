@@ -1,0 +1,63 @@
+# =========================
+# DEPENDENCIES
+# =========================
+node_modules/
+
+# =========================
+# BUILD / OUTPUT
+# =========================
+dist/
+dist-ssr/
+build/
+.output/
+
+# =========================
+# FRAMEWORK / TOOLING CACHE
+# =========================
+.astro/
+.nitro
+.tanstack/
+.wrangler/
+.vinxi
+__unconfig*
+.sst/
+.sst-cache/
+.cache/
+.tmp/
+.turbo/
+
+# =========================
+# DRIZZLE (CAN GET HEAVY)
+# =========================
+drizzle/
+*.sql
+
+# =========================
+# ENV + LOCKS
+# =========================
+.env*
+pnpm-lock.yaml
+
+# =========================
+# GENERATED TYPES / FILES
+# =========================
+sst-env.d.ts
+src/routeTree.gen.ts
+*.tsbuildinfo
+
+# =========================
+# LOGS
+# =========================
+logs/
+*.log
+
+# =========================
+# EDITOR / SYSTEM
+# =========================
+.vscode/
+.DS_Store
+
+# =========================
+# OPTIONAL (if still laggy)
+# =========================
+public/

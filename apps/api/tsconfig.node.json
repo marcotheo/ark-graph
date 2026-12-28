@@ -1,0 +1,19 @@
+{
+  "include": ["infra", "drizzle.config.ts"],
+  "exclude": ["node_modules", "dist", "build", ".turbo", "coverage", ".sst", ".tsc-output"],
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@db": ["./src/db/index.ts"],
+      "@db/*": ["./src/db/*"],
+      "@utils/*": ["./src/utils/*"]
+    }
+  }
+}

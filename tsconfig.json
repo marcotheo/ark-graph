@@ -1,0 +1,9 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/api-contracts" },
+    { "path": "./apps/api/tsconfig.build.json" },
+    { "path": "./apps/api/tsconfig.node.json" },
+    { "path": "./apps/marketing/tsconfig.build.json" }
+  ]
+}

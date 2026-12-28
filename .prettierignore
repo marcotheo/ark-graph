@@ -1,0 +1,10 @@
+node_modules
+dist
+.tsc-output
+coverage
+apps/marketing/**
+
+.sst
+.astro
+apps/web/src/routeTree.gen.ts
+graphify-out

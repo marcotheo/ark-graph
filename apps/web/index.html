@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ark Graph</title>
+    <script>
+      (function () {
+        const STORAGE_KEY = "theme-preference";
+        function getSystemTheme() {
+          return window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? "dark"
+            : "light";
+        }
+        function getStoredTheme() {
+          try {
+            return localStorage.getItem(STORAGE_KEY);
+          } catch {
+            return null;
+          }
+        }
+        function resolveTheme(theme) {
+          if (!theme) {
+            return "light";
+          }
+          if (theme === "system") {
+            return getSystemTheme();
+          }
+          return theme;
+        }
+        const storedTheme = getStoredTheme();
+        const resolvedTheme = resolveTheme(storedTheme);
+        document.documentElement.classList.add(resolvedTheme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

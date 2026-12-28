@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [".astro/types.d.ts", "src"],
+  "exclude": ["node_modules", "dist", "build", ".turbo", "coverage", ".sst", ".tsc-output"],
+  "compilerOptions": {
+    "composite": true,
+    "declaration": true,
+    "declarationMap": true,
+    "outDir": "./.tsc-output",
+    "rootDir": "."
+  }
+}
