@@ -8,15 +8,15 @@ export interface DomainRoute {
   handler: string;
 }
 
-/**
- * Derives one API Gateway route + Lambda handler per domain registered in
- * `src/architecture/manifest.ts`. Onboarding a new domain therefore requires
- * no changes here or in `api.ts` — adding it to the manifest (plus creating
- * its `routes/<name>/lambda.ts`) is enough for it to receive its own Lambda
- * automatically.
- */
+// Only the development stack binds the exact webhook POST with its own role.
+const { githubWebhook, ...sharedDomains } = DOMAIN_MANIFEST;
+export const webhookRoute = {
+  routeKey: `POST ${githubWebhook.basePath}`,
+  handler: "src/routes/githubWebhook/lambda.handler",
+};
+
 export const domainRoutes: DomainRoute[] = Object.entries(
-  DOMAIN_MANIFEST,
+  sharedDomains,
 ).flatMap(([name, { basePath }]) => [
   {
     name,
