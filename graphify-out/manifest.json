@@ -576,9 +576,9 @@
     "semantic_hash": ""
   },
   "tsconfig.json": {
-    "mtime": 1785123853.07346,
-    "seen": 1798444284.6663725,
-    "ast_hash": "deb65664f0fd4cce199b36bdf549ac17",
+    "mtime": 1798530588.7347884,
+    "seen": 1798530688.5543313,
+    "ast_hash": "aa7d0beb0f8080f661dbf5a0c4771170",
     "semantic_hash": ""
   },
   "turbo.json": {
@@ -695,10 +695,82 @@
     "ast_hash": "5e55da74ba8a4e1ae90067b7a9c237dd",
     "semantic_hash": ""
   },
+  "apps/ingestion/fixtures/push.json": {
+    "mtime": 1798530634.9451542,
+    "seen": 1798530688.5542426,
+    "ast_hash": "ca0733fe69c5253a105b77282c855e87",
+    "semantic_hash": ""
+  },
+  "apps/ingestion/package.json": {
+    "mtime": 1798530588.742627,
+    "seen": 1798530688.5542452,
+    "ast_hash": "ff6d4596f96cfbf7f9f89cc158e143e4",
+    "semantic_hash": ""
+  },
+  "apps/ingestion/src/index.test.ts": {
+    "mtime": 1798530644.6912658,
+    "seen": 1798530688.5542467,
+    "ast_hash": "12912853b4a5f0b7f061baccb2430739",
+    "semantic_hash": ""
+  },
+  "apps/ingestion/src/index.ts": {
+    "mtime": 1798530644.7162647,
+    "seen": 1798530688.554248,
+    "ast_hash": "0c95722e492c35272f04b9cfa1829a03",
+    "semantic_hash": ""
+  },
+  "apps/ingestion/tsconfig.json": {
+    "mtime": 1798530588.7430496,
+    "seen": 1798530688.5542495,
+    "ast_hash": "85d4ba07521c9d46cc69d5dd38d9312c",
+    "semantic_hash": ""
+  },
+  "packages/ingestion-contracts/package.json": {
+    "mtime": 1798530644.8012612,
+    "seen": 1798530688.554323,
+    "ast_hash": "49e3aa4cf88a76a667a5af711227e4d1",
+    "semantic_hash": ""
+  },
+  "packages/ingestion-contracts/src/index.ts": {
+    "mtime": 1798530588.7417903,
+    "seen": 1798530688.5543244,
+    "ast_hash": "5b793a2fd3c38688dfe18848528de26a",
+    "semantic_hash": ""
+  },
+  "packages/ingestion-contracts/src/ingestion-event.ts": {
+    "mtime": 1798530644.7912614,
+    "seen": 1798530688.5543265,
+    "ast_hash": "72d6240b86884ec1e091f904d6c8e039",
+    "semantic_hash": ""
+  },
+  "packages/ingestion-contracts/tsconfig.json": {
+    "mtime": 1798530588.7410896,
+    "seen": 1798530688.554328,
+    "ast_hash": "3194ae9f8f20b279b5c1e2f091315757",
+    "semantic_hash": ""
+  },
+  "docs/architecture.md": {
+    "mtime": 1798446819.0124533,
+    "seen": 1798530688.5543585,
+    "ast_hash": "59ee33eba16ed9cc8a0b4959a8b23533",
+    "semantic_hash": ""
+  },
+  "docs/implementations/01-event-driven-ingestion.md": {
+    "mtime": 1798530686.7295017,
+    "seen": 1798530688.55436,
+    "ast_hash": "f46d4318a8f9dce923578883369427f0",
+    "semantic_hash": ""
+  },
+  "docs/overview.md": {
+    "mtime": 1798446819.0394537,
+    "seen": 1798530688.554361,
+    "ast_hash": "acfbe77a932d61d90efec659199339fe",
+    "semantic_hash": ""
+  },
   "pnpm-lock.yaml": {
-    "mtime": 1798444243.3432148,
-    "seen": 1798444284.666391,
-    "ast_hash": "927788a6b044f347714197205dbb4d4c",
+    "mtime": 1798530605.0670304,
+    "seen": 1798530688.5543625,
+    "ast_hash": "60aaf59fb3e8f477359f86b75cf1df17",
     "semantic_hash": ""
   }
 }
