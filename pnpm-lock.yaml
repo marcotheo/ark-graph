@@ -76,6 +76,25 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.1)(jiti@2.7.0)(jsdom@27.4.0(@noble/hashes@2.2.0))(lightningcss@1.32.0)(msw@2.15.0(@types/node@22.20.1)(typescript@7.0.2))(tsx@4.23.0)(yaml@2.9.0)
 
+  apps/ingestion:
+    dependencies:
+      ingestion-contracts:
+        specifier: workspace:*
+        version: link:../../packages/ingestion-contracts
+      valibot:
+        specifier: ^1.4.2
+        version: 1.4.2(typescript@7.0.2)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.10.0
+        version: 22.20.1
+      esbuild:
+        specifier: ^0.21.4
+        version: 0.21.5
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@22.20.1)(jiti@2.7.0)(jsdom@27.4.0(@noble/hashes@2.2.0))(lightningcss@1.32.0)(msw@2.15.0(@types/node@22.20.1)(typescript@7.0.2))(tsx@4.23.0)(yaml@2.9.0)
+
   apps/marketing:
     dependencies:
       '@astrojs/react':
@@ -232,6 +251,12 @@ importers:
         version: 3.2.7(@types/node@22.20.1)(jiti@2.7.0)(jsdom@27.4.0(@noble/hashes@2.2.0))(lightningcss@1.32.0)(msw@2.15.0(@types/node@22.20.1)(typescript@5.9.3))(tsx@4.23.0)(yaml@2.9.0)
 
   packages/api-contracts:
+    dependencies:
+      valibot:
+        specifier: ^1.4.2
+        version: 1.4.2(typescript@7.0.2)
+
+  packages/ingestion-contracts:
     dependencies:
       valibot:
         specifier: ^1.4.2

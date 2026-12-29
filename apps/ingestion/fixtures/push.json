@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "eventId": "simulated-push-001",
+  "source": "github",
+  "eventType": "push",
+  "installationId": 123456,
+  "repository": { "id": 987654, "fullName": "example/ark-graph" },
+  "ref": "refs/heads/main",
+  "before": "1111111111111111111111111111111111111111",
+  "after": "2222222222222222222222222222222222222222",
+  "receivedAt": "2026-12-28T08:00:00.000Z"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ingestion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/index.mjs",
+    "build:types": "tsc --build --force",
+    "check-types": "tsc --build",
+    "start": "node dist/index.mjs",
+    "test": "pnpm run build && vitest run"
+  },
+  "dependencies": {
+    "ingestion-contracts": "workspace:*",
+    "valibot": "^1.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.21.4",
+    "vitest": "^3.2.7"
+  }
+}

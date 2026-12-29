@@ -1,0 +1,16 @@
+{
+  "include": ["src"],
+  "references": [{ "path": "../../packages/ingestion-contracts" }],
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "types": ["node"],
+    "outDir": "./.tsc-output",
+    "rootDir": "./src"
+  }
+}
