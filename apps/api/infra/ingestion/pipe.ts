@@ -4,6 +4,10 @@ import { ingestionQueue } from "./queue";
 import { ingestionTask } from "./task";
 
 const name = `${$app.name}-${$app.stage}-ingestion`;
+export const pipeLogs = new aws.cloudwatch.LogGroup("IngestionPipeLogs", {
+  name: `/aws/vendedlogs/pipes/${name}`,
+  retentionInDays: 7,
+});
 const role = createPipeRole(name);
 const clusterArn = ingestionCluster.nodes.cluster.arn;
 const policy = new aws.iam.RolePolicy("IngestionPipePolicy", {
@@ -46,6 +50,10 @@ export const ingestionPipe = new aws.pipes.Pipe(
   {
     name,
     desiredState: "RUNNING",
+    logConfiguration: {
+      level: "ERROR",
+      cloudwatchLogsLogDestination: { logGroupArn: pipeLogs.arn },
+    },
     roleArn: role.arn,
     source: ingestionQueue.arn,
     sourceParameters: {
@@ -56,6 +64,8 @@ export const ingestionPipe = new aws.pipes.Pipe(
       ecsTaskParameters: {
         taskDefinitionArn: ingestionTask.taskDefinition,
         launchType: "FARGATE",
+        // Correlate even a failed container launch with the webhook's SQS receipt.
+        group: "$.messageId",
         taskCount: 1,
         networkConfiguration: {
           awsVpcConfiguration: {

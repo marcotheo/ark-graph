@@ -25,11 +25,12 @@ export default $config({
 
     const { webhookRoute } = await import("./infra/domains");
     const webhookSecret = new sst.Secret("IngestionWebhookSecret");
-    apiInfra.api.route(webhookRoute.routeKey, {
+    const webhook = apiInfra.api.route(webhookRoute.routeKey, {
       handler: webhookRoute.handler,
       runtime: "nodejs22.x",
       memory: "256 MB",
       timeout: "10 seconds",
+      logging: { retention: "1 week", format: "text" },
       environment: {
         INGESTION_WEBHOOK_SECRET: webhookSecret.value,
         INGESTION_QUEUE_URL: ingestionQueue.url,
@@ -39,8 +40,17 @@ export default $config({
       ],
     });
 
+    const { monitorIngestion } = await import("./infra/ingestion/monitoring");
+    const monitoring = monitorIngestion(
+      webhook.nodes.function.apply((fn) => fn.name),
+      webhook.nodes.function.apply((fn) =>
+        fn.nodes.logGroup.apply((group) => group!.name),
+      ),
+    );
+
     return {
       ...outputs,
+      ...monitoring,
       ingestionQueueUrl: ingestionQueue.url,
       ingestionPipeArn: ingestionPipe.arn,
       ingestionPipeName: ingestionPipe.name,

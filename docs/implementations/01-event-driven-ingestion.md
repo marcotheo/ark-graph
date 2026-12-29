@@ -1,6 +1,6 @@
 # Milestone 1 — Event-driven ingestion infrastructure
 
-**Status — Phases 1–5 implemented locally.** The simulated webhook, queues, pipe and Fargate task await AWS verification. Phases 6–7 remain planned. See the [overview](../overview.md) and [architecture](../architecture.md).
+**Status — Phases 1–6 implemented locally.** Phase 7 covers deployment and verification of the dev pipeline and CloudWatch monitoring. See the [overview](../overview.md) and [architecture](../architecture.md).
 
 ## Objective and boundaries
 
@@ -178,20 +178,28 @@ Use `serializeIngestionMessage(event)` from `ingestion-contracts` as the SQS `Me
 | ECS task role        | No application-specific AWS permissions initially.                                                                                              |
 | Monitoring resources | Deliver scoped task lifecycle events and operational logs to designated destinations.                                                           |
 
-Correlate the simulated event ID, SQS message ID and ECS task ARN. Ensure a failed startup can be traced even when the worker emits no logs. Use short development log retention. Exclude secrets and raw payloads from logs.
+### Phase 6 monitoring and triage
 
-```json
-{
-  "eventId": "github-delivery-uuid",
-  "repositoryId": 987654,
-  "eventType": "push",
-  "stage": "dev",
-  "status": "completed",
-  "durationMs": 1054
-}
-```
+Open the dashboard named by the dev stack output `ingestionDashboardName`. [Monitoring](../../apps/api/infra/ingestion/monitoring.ts) and [alarms](../../apps/api/infra/ingestion/alarms.ts) use one-minute periods. Missing data is treated as non-breaching to allow idle periods. An idle dashboard alone cannot confirm delivery.
 
-Track Lambda errors, queue depth, oldest message age, DLQ count, pipe invocation failures, ECS stopped reasons, exit codes and worker duration. Select alarm thresholds and notification destinations before unattended use.
+| Signal                                                                                                       | Initial dev threshold                                                  |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Lambda errors and handled enqueue failures                                                                   | Separate alarms, each at one or more per period                        |
+| Visible source queue messages                                                                                | Maximum of 10 or more for two consecutive periods                      |
+| Oldest source message                                                                                        | Maximum age of 300 seconds or more for two consecutive periods         |
+| Visible DLQ messages                                                                                         | At least one                                                           |
+| [Pipe execution failures](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-monitoring.html) | At least one                                                           |
+| Worker stops                                                                                                 | At least one nonzero or missing exit code                              |
+| Undelivered stop events                                                                                      | At least one failed EventBridge invocation                             |
+| Worker duration                                                                                              | Dashboard mean of reported `durationMs` values, excluding task startup |
+
+Alarms change state in CloudWatch. No notification destinations or automatic recovery actions are configured. Review [CloudWatch charges](https://aws.amazon.com/cloudwatch/pricing/) for one dashboard, eight standard alarms, three custom metrics and log usage. All four ingestion log groups retain seven days of data.
+
+1. Search `ingestionWebhookLogGroup` for the fixture's `eventId`. Record the request ID and each acknowledged `messageId`. A handled 503 emits `enqueue_failed`. A timeout can leave the send outcome uncertain.
+2. If the task is absent, check queue age, the DLQ, pipe state and `ingestionPipeLogGroup`. Pipe logging uses error level with execution payload logging disabled.
+3. Search `ingestionTaskStopLogGroup` for `group=<messageId>`. The pipe sets the ECS task group from the SQS message ID. The [ECS stop event](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs_task_events.html) provides the task ARN, stop code, reason and available exit code even when no worker log exists. The rule only projects selected fields and assumes one container per task.
+4. Check `ingestionWorkerLogGroup` for the event ID and matching task ID in the stream name. Check running tasks before replay. A missing stop event is inconclusive.
+5. During Phase 7, verify correlation with a successful fixture, an unavailable image and a controlled worker failure. Confirm the stop filter ignores exit 0, counts missing and nonzero exits, and publishes alarm state changes. Check that logs exclude raw event bodies and credentials.
 
 ## Failure handling and replay
 
@@ -225,7 +233,7 @@ sequenceDiagram
 | DLQ message                                      | Inspect the failure, correct the cause and redrive a controlled sample before replaying the backlog.                                                                            |
 | Container fails to start or exits unsuccessfully | Inspect the task ARN, stopped reason, exit code and logs. Find the original delivery and replay manually after correcting the cause. Verify a successful replacement task.      |
 
-Before replay, check for a successful or still-running attempt. Retain the original simulated fixture for manual replay. Durable job tracking and automated execution retries remain deferred.
+Before replay, check for a successful or still-running attempt. Retain the original fixture outside CloudWatch. After fixing the cause, either redrive the dead letter or resubmit the fixture once using the Phase 5 request. Avoid doing both. Keep the original event ID and record the new message ID. Confirm one replacement task exits 0 before replaying other events. Repeated submissions can duplicate work. Durable job tracking and automated execution retries remain deferred.
 
 ## Implementation phases and acceptance gates
 

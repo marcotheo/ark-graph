@@ -1,74 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-
-vi.mock("../lambda-env", () => ({
-  lambdaEnvironment: { DATABASE_URL: "auth-only" },
-}));
-vi.mock("../shared-config", () => ({
-  rootDomain: "",
-  fullDomain: "example.test",
-  frontendUrls: [],
-}));
-
-// Capture the inputs to SST without loading AWS providers or creating resources.
-async function configure(stage: string) {
-  const Vpc = vi.fn();
-  const Cluster = vi.fn(() => ({ nodes: { cluster: { arn: "cluster" } } }));
-  const Task = vi.fn(() => ({
-    taskDefinition: "task",
-    nodes: {
-      executionRole: { arn: "execution-role" },
-      taskRole: { arn: "task-role" },
-    },
-    subnets: ["subnet-a", "subnet-b"],
-    securityGroups: ["worker-group"],
-    assignPublicIp: { apply: (fn: (enabled: boolean) => string) => fn(true) },
-    containers: { apply: (fn: (names: string[]) => string) => fn(["worker"]) },
-  }));
-  const Queue = vi.fn((name: string) => ({ url: name, arn: name }));
-  const route = vi.fn();
-  const ApiGatewayV2 = vi.fn(() => ({ url: "https://example.test", route }));
-  const Secret = vi.fn(() => ({ value: "webhook-only" }));
-  vi.stubGlobal("sst", {
-    Secret,
-    aws: { ApiGatewayV2, Vpc, Cluster, Task, Queue },
-  });
-  const Role = vi.fn(() => ({ id: "role-id", arn: "pipe-role" }));
-  const RolePolicy = vi.fn();
-  const Pipe = vi.fn((_id: string, args: { name: string }) => ({
-    name: args.name,
-    arn: "pipe-arn",
-  }));
-  vi.stubGlobal("aws", {
-    getCallerIdentityOutput: () => ({ accountId: "123456789012" }),
-    getPartitionOutput: () => ({ partition: "aws" }),
-    getRegionOutput: () => ({ region: "ap-southeast-1" }),
-    iam: { Role, RolePolicy },
-    pipes: { Pipe },
-  });
-  vi.stubGlobal("$jsonStringify", JSON.stringify);
-  vi.stubGlobal("$interpolate", String.raw);
-  vi.stubGlobal("$app", { stage, name: "ark-graph-be" });
-  vi.stubGlobal("$config", (config: unknown) => config);
-  const { default: config } = await import("../../sst.config");
-  const outputs = await config.run();
-  return {
-    Vpc,
-    Cluster,
-    Task,
-    Queue,
-    Role,
-    RolePolicy,
-    Pipe,
-    outputs,
-    route,
-    Secret,
-  };
-}
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-  vi.resetModules();
-});
+import { describe, expect, it } from "vitest";
+import { configure } from "./test-stack";
 
 describe("ingestion infrastructure", () => {
   it.each(["local", "production"])("keeps %s API-only", async (stage) => {
@@ -83,6 +14,7 @@ describe("ingestion infrastructure", () => {
       outputs,
       route,
       Secret,
+      cloudwatch,
     } = await configure(stage);
     expect(outputs).toEqual({ apiUrl: "https://example.test" });
     expect(route.mock.calls.map(([key]) => key)).toEqual([
@@ -92,6 +24,8 @@ describe("ingestion infrastructure", () => {
       "ANY /health/{proxy+}",
     ]);
     expect(Secret).not.toHaveBeenCalled();
+    for (const resource of Object.values(cloudwatch))
+      expect(resource).not.toHaveBeenCalled();
     for (const resource of [
       Vpc,
       Cluster,
@@ -114,6 +48,7 @@ describe("ingestion infrastructure", () => {
       runtime: "nodejs22.x",
       memory: "256 MB",
       timeout: "10 seconds",
+      logging: { retention: "1 week", format: "text" },
       environment: {
         INGESTION_WEBHOOK_SECRET: "webhook-only",
         INGESTION_QUEUE_URL: "IngestionQueue",
@@ -142,6 +77,10 @@ describe("ingestion infrastructure", () => {
       {
         name: "ark-graph-be-dev-ingestion",
         desiredState: "RUNNING",
+        logConfiguration: {
+          level: "ERROR",
+          cloudwatchLogsLogDestination: { logGroupArn: "IngestionPipeLogs" },
+        },
         roleArn: "pipe-role",
         source: "IngestionQueue",
         sourceParameters: {
@@ -155,6 +94,7 @@ describe("ingestion infrastructure", () => {
           ecsTaskParameters: {
             taskDefinitionArn: "task",
             launchType: "FARGATE",
+            group: "$.messageId",
             taskCount: 1,
             networkConfiguration: {
               awsVpcConfiguration: {
