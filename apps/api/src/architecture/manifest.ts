@@ -25,6 +25,10 @@ export const DOMAIN_MANIFEST = {
     basePath: "/health",
     apiPrefix: "/health",
   },
+  githubWebhook: {
+    basePath: "/api/webhooks/github",
+    apiPrefix: "/api/webhooks",
+  },
 } as const;
 
 export type DomainName = keyof typeof DOMAIN_MANIFEST;

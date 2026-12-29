@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.json",
+  "references": [{ "path": "../../packages/ingestion-contracts" }],
   "include": ["src"],
   "exclude": [
     "node_modules",

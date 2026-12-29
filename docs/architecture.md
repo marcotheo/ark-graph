@@ -16,9 +16,9 @@ The pnpm and Turborepo workspace uses TypeScript. Its application structure foll
 
 The [SST entry point](../apps/api/sst.config.ts) loads the [API Gateway configuration](../apps/api/infra/api.ts). The [domain manifest](../apps/api/src/architecture/manifest.ts) supplies base paths to the [route generator](../apps/api/infra/domains.ts), which maps each base path and its subpaths to `src/routes/<domain>/lambda.handler`. The [local registry](../apps/api/src/routes/registry.ts) mounts the same domains in one process.
 
-Follow this pattern for a new webhook domain. Keep its HTTP handler separate from the ingestion task. The current manifest contains only auth and health.
+Auth and health use the shared Lambda configuration. Only the dev stack registers the exact `POST /api/webhooks/github` route. Its [dedicated Lambda](../apps/api/src/routes/githubWebhook/lambda.ts) accepts simulated events with a bearer secret and has permission to send to the ingestion queue. It runs independently of browser sessions and database credentials.
 
-The [dev ingestion infrastructure](../apps/api/infra/ingestion) defines a source queue, dead-letter queue and [EventBridge pipe](../apps/api/infra/ingestion/pipe.ts) targeting an on-demand Fargate task. The [simulated worker](../apps/ingestion) validates a [versioned event](../packages/ingestion-contracts) supplied through a container override. The webhook remains planned. See the [implementation plan](implementations/01-event-driven-ingestion.md) for the queue message format and rollout checks.
+The [dev ingestion infrastructure](../apps/api/infra/ingestion) defines a source queue, dead-letter queue and [EventBridge pipe](../apps/api/infra/ingestion/pipe.ts) targeting an on-demand Fargate task. The [simulated worker](../apps/ingestion) validates a [versioned event](../packages/ingestion-contracts) supplied through a container override. Real GitHub integration remains planned. See the [implementation plan](implementations/01-event-driven-ingestion.md) for the queue message format and rollout checks.
 
 ## Target system
 

@@ -52,7 +52,11 @@ export function createSharedApp({
   );
 
   app.use("*", async (c, next) => {
-    if (c.req.path === DOMAIN_MANIFEST.health.basePath) return next();
+    if (
+      c.req.path === DOMAIN_MANIFEST.health.basePath ||
+      c.req.path === DOMAIN_MANIFEST.githubWebhook.basePath
+    )
+      return next();
 
     const session = await auth.api.getSession({ headers: c.req.raw.headers });
 

@@ -1,6 +1,6 @@
 # Milestone 1 — Event-driven ingestion infrastructure
 
-**Status — Phases 1–4 implemented locally.** The dev queues, pipe and Fargate task await AWS verification. Phases 5–7 remain planned. See the [overview](../overview.md) and [architecture](../architecture.md).
+**Status — Phases 1–5 implemented locally.** The simulated webhook, queues, pipe and Fargate task await AWS verification. Phases 6–7 remain planned. See the [overview](../overview.md) and [architecture](../architecture.md).
 
 ## Objective and boundaries
 
@@ -83,13 +83,28 @@ packages/ingestion-contracts/
   tsconfig.json
 ```
 
-Register the webhook in the [manifest](../../apps/api/src/architecture/manifest.ts) and [local registry](../../apps/api/src/routes/registry.ts). Keep [route generation](../../apps/api/infra/domains.ts) manifest-driven. Adapt [route configuration](../../apps/api/infra/api.ts) to scope environment variables and permissions per domain. The [shared Lambda environment](../../apps/api/infra/lambda-env.ts) includes database and Better Auth secrets that the webhook must never receive. Check import-time configuration as well as request middleware so the handler can initialize independently of auth.
+The [route generator](../../apps/api/infra/domains.ts) separates the webhook from the catch-all routes. The [dev stack](../../apps/api/sst.config.ts) grants its Lambda only the application permission to send to the source queue. The Lambda receives a dedicated secret and queue URL and bypasses the shared authentication environment.
 
 The worker owns its runtime, image and dependencies. Both producer and worker use the same versioned Valibot schema in `packages/ingestion-contracts`. Keep this message contract independent of the HTTP API.
 
 ## Event intake and message contract
 
-Phase 5 will add a restricted development endpoint through the existing API Gateway and webhook Lambda. Decide its access controls before deployment. Validate simulated messages with the shared schema, reject invalid requests before enqueueing and acknowledge accepted work only after SQS confirms delivery. Keep the event ID for replay. No real GitHub credentials or raw webhook payloads are required.
+Send the normalized fixture directly to `POST /api/webhooks/github`. The handler validates and serializes it for SQS. A `202` response includes the event ID and SQS message ID. It confirms enqueueing only. Invalid credentials return `401`, malformed or unsupported events return `400`, bodies over 4 KiB return `413`, and an unconfirmed send returns `503`. Check for an earlier successful delivery before retrying.
+
+### Phase 5 setup and verification
+
+For dev deployment, configure the stage-specific SST secret `IngestionWebhookSecret` with a random token of at least 32 characters. The Lambda receives the queue URL automatically. Keep the token separate from Better Auth secrets and out of browser builds.
+
+The local API enables the route only when both `INGESTION_WEBHOOK_SECRET` and `INGESTION_QUEUE_URL` are set in a development or local environment. Configure the AWS region and SDK credentials for the intended queue. A live queue can launch billable tasks. Run `pnpm --filter api test` for an offline check with mocked SQS.
+
+With the bearer token available in the calling shell, run from the workspace root against a configured local API:
+
+```sh
+curl -i http://localhost:3000/api/webhooks/github \
+  -H "Authorization: Bearer ${INGESTION_WEBHOOK_SECRET}" \
+  -H 'Content-Type: application/json' \
+  --data-binary @apps/ingestion/fixtures/push.json
+```
 
 The [version 1 schema](../../packages/ingestion-contracts/src/ingestion-event.ts) models normalized push metadata. Use the [simulated fixture](../../apps/ingestion/fixtures/push.json) as the executable example. The source label describes the simulated data. It provides no proof of origin.
 

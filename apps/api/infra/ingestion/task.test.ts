@@ -1,6 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("../api", () => ({ api: { url: "https://example.test" } }));
+vi.mock("../lambda-env", () => ({
+  lambdaEnvironment: { DATABASE_URL: "auth-only" },
+}));
+vi.mock("../shared-config", () => ({
+  rootDomain: "",
+  fullDomain: "example.test",
+  frontendUrls: [],
+}));
 
 // Capture the inputs to SST without loading AWS providers or creating resources.
 async function configure(stage: string) {
@@ -18,7 +25,13 @@ async function configure(stage: string) {
     containers: { apply: (fn: (names: string[]) => string) => fn(["worker"]) },
   }));
   const Queue = vi.fn((name: string) => ({ url: name, arn: name }));
-  vi.stubGlobal("sst", { aws: { Vpc, Cluster, Task, Queue } });
+  const route = vi.fn();
+  const ApiGatewayV2 = vi.fn(() => ({ url: "https://example.test", route }));
+  const Secret = vi.fn(() => ({ value: "webhook-only" }));
+  vi.stubGlobal("sst", {
+    Secret,
+    aws: { ApiGatewayV2, Vpc, Cluster, Task, Queue },
+  });
   const Role = vi.fn(() => ({ id: "role-id", arn: "pipe-role" }));
   const RolePolicy = vi.fn();
   const Pipe = vi.fn((_id: string, args: { name: string }) => ({
@@ -38,7 +51,18 @@ async function configure(stage: string) {
   vi.stubGlobal("$config", (config: unknown) => config);
   const { default: config } = await import("../../sst.config");
   const outputs = await config.run();
-  return { Vpc, Cluster, Task, Queue, Role, RolePolicy, Pipe, outputs };
+  return {
+    Vpc,
+    Cluster,
+    Task,
+    Queue,
+    Role,
+    RolePolicy,
+    Pipe,
+    outputs,
+    route,
+    Secret,
+  };
 }
 
 afterEach(() => {
@@ -48,9 +72,26 @@ afterEach(() => {
 
 describe("ingestion infrastructure", () => {
   it.each(["local", "production"])("keeps %s API-only", async (stage) => {
-    const { Vpc, Cluster, Task, Queue, Role, RolePolicy, Pipe, outputs } =
-      await configure(stage);
+    const {
+      Vpc,
+      Cluster,
+      Task,
+      Queue,
+      Role,
+      RolePolicy,
+      Pipe,
+      outputs,
+      route,
+      Secret,
+    } = await configure(stage);
     expect(outputs).toEqual({ apiUrl: "https://example.test" });
+    expect(route.mock.calls.map(([key]) => key)).toEqual([
+      "ANY /api/auth",
+      "ANY /api/auth/{proxy+}",
+      "ANY /health",
+      "ANY /health/{proxy+}",
+    ]);
+    expect(Secret).not.toHaveBeenCalled();
     for (const resource of [
       Vpc,
       Cluster,
@@ -61,6 +102,31 @@ describe("ingestion infrastructure", () => {
       Pipe,
     ]) {
       expect(resource).not.toHaveBeenCalled();
+    }
+  });
+
+  it("isolates the exact dev webhook route, credentials and queue permissions", async () => {
+    const { route, Secret } = await configure("dev");
+    expect(Secret).toHaveBeenCalledWith("IngestionWebhookSecret");
+    expect(route).toHaveBeenCalledTimes(5);
+    expect(route).toHaveBeenCalledWith("POST /api/webhooks/github", {
+      handler: "src/routes/githubWebhook/lambda.handler",
+      runtime: "nodejs22.x",
+      memory: "256 MB",
+      timeout: "10 seconds",
+      environment: {
+        INGESTION_WEBHOOK_SECRET: "webhook-only",
+        INGESTION_QUEUE_URL: "IngestionQueue",
+      },
+      permissions: [
+        { actions: ["sqs:SendMessage"], resources: ["IngestionQueue"] },
+      ],
+    });
+    for (const [key, config] of route.mock.calls) {
+      if (key.startsWith("ANY ")) {
+        expect(config.environment).toEqual({ DATABASE_URL: "auth-only" });
+        expect(config.permissions).toBeUndefined();
+      }
     }
   });
 

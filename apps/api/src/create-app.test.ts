@@ -29,7 +29,13 @@ describe("Ark Graph API", () => {
   });
 
   it("mounts auth and health and rejects unknown routes", async () => {
-    expect(Object.keys(DOMAIN_MANIFEST)).toEqual(["auth", "health"]);
+    expect(
+      (
+        await app.request(DOMAIN_MANIFEST.githubWebhook.basePath, {
+          method: "POST",
+        })
+      ).status,
+    ).toBe(404);
     expect((await app.request("/health", { method: "POST" })).status).toBe(404);
     expect((await app.request("/api/unknown")).status).toBe(404);
     expect((await app.request("/api/auth/organization/list")).status).toBe(404);

@@ -23,6 +23,22 @@ export default $config({
       ingestionPipe,
     } = await import("./infra/ingestion");
 
+    const { webhookRoute } = await import("./infra/domains");
+    const webhookSecret = new sst.Secret("IngestionWebhookSecret");
+    apiInfra.api.route(webhookRoute.routeKey, {
+      handler: webhookRoute.handler,
+      runtime: "nodejs22.x",
+      memory: "256 MB",
+      timeout: "10 seconds",
+      environment: {
+        INGESTION_WEBHOOK_SECRET: webhookSecret.value,
+        INGESTION_QUEUE_URL: ingestionQueue.url,
+      },
+      permissions: [
+        { actions: ["sqs:SendMessage"], resources: [ingestionQueue.arn] },
+      ],
+    });
+
     return {
       ...outputs,
       ingestionQueueUrl: ingestionQueue.url,
