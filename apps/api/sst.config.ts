@@ -11,9 +11,17 @@ export default $config({
   },
   async run() {
     const apiInfra = await import("./infra/api");
+    const outputs = { apiUrl: apiInfra.api.url };
+
+    if ($app.stage !== "dev") return outputs;
+
+    const { ingestionQueue, ingestionDeadLetterQueue } =
+      await import("./infra/ingestion");
 
     return {
-      apiUrl: apiInfra.api.url,
+      ...outputs,
+      ingestionQueueUrl: ingestionQueue.url,
+      ingestionDeadLetterQueueUrl: ingestionDeadLetterQueue.url,
     };
   },
 });
