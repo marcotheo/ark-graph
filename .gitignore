@@ -3,6 +3,9 @@ node_modules/
 .yarn/
 !.yarn/releases
 
+# Local Graphify index
+/graphify-out/
+
 # pnpm
 .pnpm-store
 .pnp
