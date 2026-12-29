@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { serializeIngestionMessage } from "ingestion-contracts";
 
 const fixture = readFileSync("fixtures/push.json", "utf8");
 const event = JSON.parse(fixture);
@@ -16,6 +17,19 @@ function execute(input?: string, env: Record<string, string> = {}) {
 }
 
 describe("ingestion worker", () => {
+  it("accepts the serialized field selected from the SQS body", () => {
+    const body = JSON.parse(serializeIngestionMessage(event));
+    expect(typeof body.ingestionEvent).toBe("string");
+    expect(JSON.parse(body.ingestionEvent)).toEqual(event);
+    expect(execute(body.ingestionEvent).status).toBe(0);
+  });
+
+  it("rejects invalid events before serialization", () => {
+    expect(() =>
+      serializeIngestionMessage({ ...event, schemaVersion: 2 }),
+    ).toThrow();
+  });
+
   it("correlates start and completion without exposing the full event", () => {
     const result = execute(fixture, {
       NODE_ENV: "production",

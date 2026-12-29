@@ -18,7 +18,7 @@ The [SST entry point](../apps/api/sst.config.ts) loads the [API Gateway configur
 
 Follow this pattern for a new webhook domain. Keep its HTTP handler separate from the ingestion task. The current manifest contains only auth and health.
 
-The [dev ingestion infrastructure](../apps/api/infra/ingestion) defines two SQS queues and an on-demand Fargate task for the [simulated worker](../apps/ingestion). The worker validates a [versioned event](../packages/ingestion-contracts) supplied through a container override. The webhook and pipe remain planned, so queue messages cannot yet launch tasks. See the [implementation plan](implementations/01-event-driven-ingestion.md) for verification and rollout.
+The [dev ingestion infrastructure](../apps/api/infra/ingestion) defines a source queue, dead-letter queue and [EventBridge pipe](../apps/api/infra/ingestion/pipe.ts) targeting an on-demand Fargate task. The [simulated worker](../apps/ingestion) validates a [versioned event](../packages/ingestion-contracts) supplied through a container override. The webhook remains planned. See the [implementation plan](implementations/01-event-driven-ingestion.md) for the queue message format and rollout checks.
 
 ## Target system
 

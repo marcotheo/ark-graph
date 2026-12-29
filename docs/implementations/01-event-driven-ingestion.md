@@ -1,12 +1,12 @@
 # Milestone 1 — Event-driven ingestion infrastructure
 
-**Status — Phases 1–3 implemented locally.** The dev queues and Fargate task await AWS verification. Phases 4–7 remain planned. See the [overview](../overview.md) and [architecture](../architecture.md).
+**Status — Phases 1–4 implemented locally.** The dev queues, pipe and Fargate task await AWS verification. Phases 5–7 remain planned. See the [overview](../overview.md) and [architecture](../architecture.md).
 
 ## Objective and boundaries
 
 Demonstrate that a simulated event can travel through API Gateway, a webhook Lambda, SQS and EventBridge Pipes to a short-lived Fargate task. The worker validates the message, simulates work and records its outcome. Operators should be able to trace and replay failed events.
 
-The worker and contract are available locally. The existing gateway serves auth and health. The queues and task are independent until Phase 4 connects them. Registering a GitHub App and receiving real GitHub events are deferred.
+The worker and contract are available locally. The existing gateway serves auth and health. The dev pipe connects the source queue to the task. Registering a GitHub App and receiving real GitHub events are deferred.
 
 ```mermaid
 flowchart TD
@@ -144,6 +144,14 @@ The API's `deploy:dev` script builds the worker before SST packages the image. W
 1. Use the dev stack outputs for the cluster ARN and task definition ARN. Launch one task with the Fargate launch type, the output public subnet IDs and security group IDs, and public IP assignment enabled for HTTPS egress.
 2. Use the first entry in `ingestionContainerNames` for the container override. Set `INGESTION_EVENT` to the serialized [fixture](../../apps/ingestion/fixtures/push.json). The worker needs no credentials or queue access.
 3. Confirm the matching event ID in CloudWatch, exit code 0 and zero remaining running tasks. Repeat with the development failure flags to verify exit code 1. Logs expire after one week.
+
+### Phase 4 delivery and verification
+
+Use `serializeIngestionMessage(event)` from `ingestion-contracts` as the SQS `MessageBody`. It validates the event and returns a JSON object encoded as a string. The object's `ingestionEvent` field contains the serialized event. [Pipes dynamic parameters](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-event-target.html) select `$.body.ingestionEvent` for the ECS `INGESTION_EVENT` string override. Direct worker invocations still take the original fixture as JSON. Sending that bare fixture to SQS would omit the required envelope.
+
+1. Review the dev backlog before deployment. The pipe starts in `RUNNING` state and can launch billable tasks immediately. Pause the pipe using the `ingestionPipeName` output if dispatch must stop. Already launched tasks continue independently.
+2. After deployment, verify the pipe state and send one serialized fixture to `ingestionQueueUrl`. Check the task definition, subnet and security group, matching event ID and revision in CloudWatch, successful exit and source message removal.
+3. Test a retryable dispatch failure in isolation. Check the pipe state, receive count and eventual DLQ placement. A malformed worker input or nonzero container exit tests post-launch failure instead.
 
 ## Permissions and observability
 

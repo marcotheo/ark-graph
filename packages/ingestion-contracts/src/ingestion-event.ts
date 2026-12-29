@@ -25,3 +25,9 @@ export const ingestionEventSchema = v.strictObject({
 });
 
 export type IngestionEvent = v.InferOutput<typeof ingestionEventSchema>;
+
+/** SQS MessageBody. Pipes selects the string field for the ECS override. */
+export function serializeIngestionMessage(event: IngestionEvent): string {
+  const validated = v.parse(ingestionEventSchema, event);
+  return JSON.stringify({ ingestionEvent: JSON.stringify(validated) });
+}

@@ -1,1 +1,5 @@
-export { ingestionEventSchema, type IngestionEvent } from "./ingestion-event";
+export {
+  ingestionEventSchema,
+  serializeIngestionMessage,
+  type IngestionEvent,
+} from "./ingestion-event";

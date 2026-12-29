@@ -20,11 +20,14 @@ export default $config({
       ingestionDeadLetterQueue,
       ingestionCluster,
       ingestionTask,
+      ingestionPipe,
     } = await import("./infra/ingestion");
 
     return {
       ...outputs,
       ingestionQueueUrl: ingestionQueue.url,
+      ingestionPipeArn: ingestionPipe.arn,
+      ingestionPipeName: ingestionPipe.name,
       ingestionDeadLetterQueueUrl: ingestionDeadLetterQueue.url,
       ingestionClusterArn: ingestionCluster.nodes.cluster.arn,
       ingestionTaskDefinitionArn: ingestionTask.taskDefinition,
