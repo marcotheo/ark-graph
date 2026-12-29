@@ -2,3 +2,4 @@
 !dist/
 dist/*
 !dist/index.mjs
+.sst

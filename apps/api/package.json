@@ -5,7 +5,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "deploy:production": "sst deploy --stage production",
-    "deploy:dev": "sst deploy --stage dev",
+    "deploy:dev": "pnpm --filter ingestion build && sst deploy --stage dev",
     "remove:production": "sst remove --stage production",
     "remove:dev": "sst remove --stage dev",
     "build": "esbuild --bundle --format=esm --packages=external --outfile=./dist/server.js --platform=node --target=node22 ./src/server.ts",

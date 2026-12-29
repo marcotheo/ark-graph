@@ -15,13 +15,23 @@ export default $config({
 
     if ($app.stage !== "dev") return outputs;
 
-    const { ingestionQueue, ingestionDeadLetterQueue } =
-      await import("./infra/ingestion");
+    const {
+      ingestionQueue,
+      ingestionDeadLetterQueue,
+      ingestionCluster,
+      ingestionTask,
+    } = await import("./infra/ingestion");
 
     return {
       ...outputs,
       ingestionQueueUrl: ingestionQueue.url,
       ingestionDeadLetterQueueUrl: ingestionDeadLetterQueue.url,
+      ingestionClusterArn: ingestionCluster.nodes.cluster.arn,
+      ingestionTaskDefinitionArn: ingestionTask.taskDefinition,
+      ingestionContainerNames: ingestionTask.containers,
+      ingestionSubnetIds: ingestionTask.subnets,
+      ingestionSecurityGroupIds: ingestionTask.securityGroups,
+      ingestionAssignPublicIp: ingestionTask.assignPublicIp,
     };
   },
 });

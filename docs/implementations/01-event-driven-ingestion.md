@@ -1,12 +1,12 @@
 # Milestone 1 — Event-driven ingestion infrastructure
 
-**Status — Phase 1 implemented locally.** Phases 2–7 are proposed for development only. See the [overview](../overview.md) and [architecture](../architecture.md).
+**Status — Phases 1–3 implemented locally.** The dev queues and Fargate task await AWS verification. Phases 4–7 remain planned. See the [overview](../overview.md) and [architecture](../architecture.md).
 
 ## Objective and boundaries
 
 Demonstrate that a simulated event can travel through API Gateway, a webhook Lambda, SQS and EventBridge Pipes to a short-lived Fargate task. The worker validates the message, simulates work and records its outcome. Operators should be able to trace and replay failed events.
 
-The worker and contract are available locally. The existing gateway serves auth and health. Ingestion infrastructure and the webhook endpoint remain planned. Registering a GitHub App and receiving real GitHub events are deferred.
+The worker and contract are available locally. The existing gateway serves auth and health. The queues and task are independent until Phase 4 connects them. Registering a GitHub App and receiving real GitHub events are deferred.
 
 ```mermaid
 flowchart TD
@@ -124,7 +124,7 @@ The worker reads one JSON string from `INGESTION_EVENT`. Phase 4 must verify tha
 
 Standard SQS permits parallel dispatch and duplicate or out-of-order events. Revisit FIFO if repository ordering becomes necessary. Even ordered dispatch can produce overlapping executions. Batch size one controls message grouping, not the number of concurrent tasks.
 
-The proposed [SST VPC](https://sst.dev/docs/component/aws/vpc/) avoids recurring NAT costs. Budget for active public IPv4 addresses, compute, image storage, logging, traffic and queue operations. Reassess [outbound networking](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/networking-outbound.html) before processing private source code.
+The [SST VPC](https://sst.dev/docs/component/aws/vpc/) avoids recurring NAT costs. SST 4.5.12 creates a Cloud Map private DNS namespace, which incurs a [Route 53 hosted zone charge](https://aws.amazon.com/route53/pricing/) even when idle. Budget for active public IPv4 addresses, compute, image storage, logging, traffic and queue operations.
 
 ### Worker lifecycle
 
@@ -137,7 +137,13 @@ flowchart TD
     Run -->|Success| Done[Log completion and exit 0]
 ```
 
-Build the [SST task](https://sst.dev/docs/component/aws/task/) from the worker Dockerfile. Verify the build context includes its workspace dependencies. Keep failure injection restricted to development tests. The worker needs no database, GitHub or OpenAI credentials.
+### Phase 3 verification after dev deployment
+
+The API's `deploy:dev` script builds the worker before SST packages the image. When invoking SST directly, first run `pnpm --filter ingestion build` so the Docker context contains a current bundle.
+
+1. Use the dev stack outputs for the cluster ARN and task definition ARN. Launch one task with the Fargate launch type, the output public subnet IDs and security group IDs, and public IP assignment enabled for HTTPS egress.
+2. Use the first entry in `ingestionContainerNames` for the container override. Set `INGESTION_EVENT` to the serialized [fixture](../../apps/ingestion/fixtures/push.json). The worker needs no credentials or queue access.
+3. Confirm the matching event ID in CloudWatch, exit code 0 and zero remaining running tasks. Repeat with the development failure flags to verify exit code 1. Logs expire after one week.
 
 ## Permissions and observability
 
