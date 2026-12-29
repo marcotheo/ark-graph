@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "apps/api/sst.config.ts": {
-    "mtime": 1798551547.2707481,
-    "seen": 1798551684.1745095,
-    "ast_hash": "20a3d87f4310d76a6cb2f2e29f165f32",
+    "mtime": 1798552394.936441,
+    "seen": 1798552512.2044432,
+    "ast_hash": "502d19ad0c2ab759ef74fcec1c874cee",
     "semantic_hash": ""
   },
   "apps/api/tsconfig.build.json": {
@@ -708,9 +708,9 @@
     "semantic_hash": ""
   },
   "apps/ingestion/src/index.test.ts": {
-    "mtime": 1798530644.6912658,
-    "seen": 1798530688.5542467,
-    "ast_hash": "12912853b4a5f0b7f061baccb2430739",
+    "mtime": 1798552455.7481644,
+    "seen": 1798552512.2044516,
+    "ast_hash": "4505a2c62fe97818d7f3a5c391836510",
     "semantic_hash": ""
   },
   "apps/ingestion/src/index.ts": {
@@ -732,15 +732,15 @@
     "semantic_hash": ""
   },
   "packages/ingestion-contracts/src/index.ts": {
-    "mtime": 1798530588.7417903,
-    "seen": 1798530688.5543244,
-    "ast_hash": "5b793a2fd3c38688dfe18848528de26a",
+    "mtime": 1798552455.7031643,
+    "seen": 1798552512.2045193,
+    "ast_hash": "761dd7dc1dec59e4c73a26a3bc85a832",
     "semantic_hash": ""
   },
   "packages/ingestion-contracts/src/ingestion-event.ts": {
-    "mtime": 1798530644.7912614,
-    "seen": 1798530688.5543265,
-    "ast_hash": "72d6240b86884ec1e091f904d6c8e039",
+    "mtime": 1798552446.0481665,
+    "seen": 1798552512.2045221,
+    "ast_hash": "d8462abda8e101c2176dd6d52c15fd11",
     "semantic_hash": ""
   },
   "packages/ingestion-contracts/tsconfig.json": {
@@ -750,15 +750,15 @@
     "semantic_hash": ""
   },
   "docs/architecture.md": {
-    "mtime": 1798551676.8466392,
-    "seen": 1798551684.1746411,
-    "ast_hash": "16ba8ecf1f5491816c2257475b703f81",
+    "mtime": 1798552501.6761432,
+    "seen": 1798552512.2045455,
+    "ast_hash": "fd63cd60aef9b64143d51e7e10505997",
     "semantic_hash": ""
   },
   "docs/implementations/01-event-driven-ingestion.md": {
-    "mtime": 1798551656.5158198,
-    "seen": 1798551684.174643,
-    "ast_hash": "852743d85e41ff70bf413dc62e977c25",
+    "mtime": 1798552501.6761432,
+    "seen": 1798552512.204547,
+    "ast_hash": "e907abdb06b18828cfbda5c50fc33649",
     "semantic_hash": ""
   },
   "docs/overview.md": {
@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "apps/api/infra/ingestion/index.ts": {
-    "mtime": 1798551547.2707481,
-    "seen": 1798551684.1744158,
-    "ast_hash": "478d2c27f765e8bc96253d71822117d7",
+    "mtime": 1798552394.9358177,
+    "seen": 1798552512.204371,
+    "ast_hash": "ee8c6da06b728a17943084969d232e4d",
     "semantic_hash": ""
   },
   "apps/api/infra/ingestion/queue.ts": {
@@ -792,21 +792,27 @@
     "semantic_hash": ""
   },
   "apps/api/infra/ingestion/permissions.ts": {
-    "mtime": 1798551547.2704382,
-    "seen": 1798551684.1744196,
-    "ast_hash": "2220ac7c1e3b7eea8e4ff04e3dd7988e",
+    "mtime": 1798552455.5881643,
+    "seen": 1798552512.2043748,
+    "ast_hash": "2c2a365952f12385660900b9ddc123bc",
     "semantic_hash": ""
   },
   "apps/api/infra/ingestion/task.test.ts": {
-    "mtime": 1798551605.2842882,
-    "seen": 1798551684.1744237,
-    "ast_hash": "d92557b793db4eb61611c7116a1c8fa2",
+    "mtime": 1798552455.6771643,
+    "seen": 1798552512.2043808,
+    "ast_hash": "ed2dd45b3f4189dc264d1ba47720dd19",
     "semantic_hash": ""
   },
   "apps/api/infra/ingestion/task.ts": {
     "mtime": 1798551547.2707481,
     "seen": 1798551684.1744254,
     "ast_hash": "07f646356fa963f31eb491ed6c430783",
+    "semantic_hash": ""
+  },
+  "apps/api/infra/ingestion/pipe.ts": {
+    "mtime": 1798552455.6191645,
+    "seen": 1798552512.2043765,
+    "ast_hash": "4d0dd19b1f3798b6de1efdec02bd5f1c",
     "semantic_hash": ""
   },
   "pnpm-lock.yaml": {
