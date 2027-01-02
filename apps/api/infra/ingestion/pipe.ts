@@ -80,6 +80,10 @@ export const ingestionPipe = new aws.pipes.Pipe(
           containerOverrides: [
             {
               name: ingestionTask.containers.apply((names) => names[0]),
+              // Omitted override limits reached ECS as zero on the dev pipe.
+              cpu: 256,
+              memory: 512,
+              memoryReservation: 256,
               // Keep the inner event serialized so the dynamic value is a string.
               environments: [
                 { name: "INGESTION_EVENT", value: "$.body.ingestionEvent" },

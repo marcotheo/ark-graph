@@ -107,6 +107,9 @@ describe("ingestion infrastructure", () => {
               containerOverrides: [
                 {
                   name: "worker",
+                  cpu: 256,
+                  memory: 512,
+                  memoryReservation: 256,
                   environments: [
                     { name: "INGESTION_EVENT", value: "$.body.ingestionEvent" },
                   ],
